@@ -104,6 +104,7 @@ const emit = defineEmits(['goToSlide'])
   }
 
   &__cta {
+    display: block;
     background: $color-accent;
     color: $color-white;
     border: none;
