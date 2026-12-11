@@ -6,6 +6,12 @@ defineProps({
   isActive: { type: Boolean, default: false }
   })
 const emit = defineEmits(['goToSlide'])
+// Функция для перехода на сайт проекта
+function goToProject(url) {
+  if (url) {
+    window.open(url, '_blank') // Открываем в новой вкладке
+  }
+}
 </script>
 
 <template>
@@ -13,9 +19,14 @@ const emit = defineEmits(['goToSlide'])
     <h2 class="cases__title">{{ data.title }}</h2>
 
     <div class="cases__grid">
-      <div v-for="(item, index) in data.cases" :key="item.id" class="cases__card">
+      <div 
+        v-for="(item, index) in data.cases" 
+        :key="item.id" 
+        class="cases__card"
+        @click="goToProject(item.url)"
+      >
         <span class="cases__card-num">{{ String(index + 1).padStart(2, '0') }}</span>
-        <!-- Логотип или фото профиля -->
+        
         <img
           v-if="item.logo"
           :src="getImage(item.logo)"
@@ -38,7 +49,10 @@ const emit = defineEmits(['goToSlide'])
           </div>
         </div>
 
-        <button class="cases__cta" @click="emit('goToSlide', 'contacts')">
+        <button 
+          class="cases__cta" 
+          @click.stop="emit('goToSlide', 'contacts')"
+        >
           {{ item.cta.text }}
         </button>
       </div>
@@ -79,10 +93,13 @@ const emit = defineEmits(['goToSlide'])
     background: $color-white;
     border-radius: 14px;
     padding: clamp(18px, 1.8vw, 32px);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding-top: 40px;
     display: flex;
     flex-direction: column;
-    padding-top: 40px;
+
+    /* НОВОЕ: Кликабельность */
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 
     &:hover {
       transform: translateY(-4px);
@@ -100,9 +117,10 @@ const emit = defineEmits(['goToSlide'])
 
   &__photo {
     width: 100%;
-    max-height: clamp(120px, 15vw, 180px);
-    object-fit: cover;
-    object-position: top;
+    height: auto; /* Разрешаем высоте подстраиваться под картинку */
+    max-height: none; /* Убираем ограничение, если оно было */
+    object-fit: contain; /* Показываем картинку целиком без обрезки */
+    object-position: center;
     border-radius: 8px;
     margin-bottom: clamp(12px, 1.5vw, 18px);
     border: 1px solid rgba(0, 0, 0, 0.08);

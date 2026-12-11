@@ -292,7 +292,7 @@ onUnmounted(() => {
     <span class="frame__corner frame__corner--br"></span>
   </div>
   <div class="brand-label">
-    <span class="brand-label__text">ДАЙХМАНН ТРАФИК</span>
+    <span class="brand-label__text">ДАЙХМАНН АНДРЕЙ</span>
     <span class="brand-label__counter">{{ slideNumber }} / {{ totalSlides }}</span>
   </div>
 </template>

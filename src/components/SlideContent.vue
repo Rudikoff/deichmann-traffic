@@ -1,10 +1,50 @@
 <script setup>
+import { ref, computed } from 'vue'
 import { getImage } from '@/utils/images'
-defineProps({
+import { 
+  Code, BarChart3, Users, Zap, Store, Wrench, 
+  Search, Globe, FileText, Brain, Smartphone, 
+  TrendingUp, Layers, ChevronDown 
+} from 'lucide-vue-next'
+
+
+const props = defineProps({
   data: { type: Object, required: true },
   isActive: { type: Boolean, default: false }
 })
 const emit = defineEmits(['goToSlide'])
+
+// Состояние для аккордеона (индекс открытого элемента или null)
+const openIndex = ref(null)
+
+function toggle(index) {
+  // Если кликнули на тот же — закрываем. Если на другой — открываем новый.
+  openIndex.value = openIndex.value === index ? null : index
+}
+
+// Маппинг: ключ из slides.js -> компонент иконки
+const iconMap = {
+  code: Code,
+  quiz: Layers,
+  analytics: BarChart3,
+  crm: Users,
+  ai: Brain,
+  store: Store,
+  speed: Zap,
+  tools: Wrench,
+  competitors: Search,
+  similarweb: Globe,
+  wordstat: FileText,
+  be1: Brain,
+  popsters: Smartphone,
+  chart: TrendingUp,
+  default: Zap // Заглушка, если ключ не найден
+}
+
+// Функция получения компонента иконки
+function getIcon(iconName) {
+  return iconMap[iconName] || iconMap.default
+}
 </script>
 
 <template>
@@ -18,8 +58,36 @@ const emit = defineEmits(['goToSlide'])
       <p v-if="data.description" class="content__description">{{ data.description }}</p>
 
       <ul v-if="data.tools" class="content__tools">
-        <li v-for="tool in data.tools" :key="tool.text" class="content__tool">
-          {{ tool.text }}
+        <li 
+          v-for="(tool, index) in data.tools" 
+          :key="tool.text" 
+          class="content__tool"
+          :class="{ 'content__tool--open': openIndex === index }"
+        >
+          <button 
+            class="content__tool-btn" 
+            @click="toggle(index)"
+            type="button"
+          >
+            <span class="content__tool-title">
+              <!-- Иконка инструмента -->
+              <component 
+                :is="getIcon(tool.icon)" 
+                class="content__tool-svg" 
+                size="18" 
+              />
+              {{ tool.text }}
+            </span>
+            
+            <span class="content__tool-icon">
+              <!-- Стрелочка аккордеона -->
+              <ChevronDown size="16" />
+            </span>
+          </button>
+          
+          <div v-if="openIndex === index" class="content__tool-desc">
+            {{ tool.desc }}
+          </div>
         </li>
       </ul>
 
@@ -89,22 +157,105 @@ const emit = defineEmits(['goToSlide'])
   }
 
   &__tools {
-    list-style: none;
-    margin-bottom: clamp(20px, 2.5vw, 40px);
+  list-style: none;
+  margin-bottom: clamp(20px, 2.5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* отступ между пунктами */
+}
+
+&__tool {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: rgba(249, 115, 22, 0.3);
+    background: rgba(249, 115, 22, 0.03);
   }
 
-  &__tool {
-    font-size: clamp(13px, 0.95vw, 16px);
-    color: $color-light-gray;
-    padding: clamp(6px, 0.7vw, 10px) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    line-height: 1.3;
+  &--open {
+    border-color: $color-accent;
+    background: rgba(249, 115, 22, 0.05);
+  }
+}
 
-    &::before {
-      content: '→ ';
-      color: $color-accent;
-      font-weight: 700;
+&__tool-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: clamp(10px, 1vw, 14px) clamp(14px, 1.2vw, 18px);
+  background: transparent;
+  border: none;
+  color: $color-light-gray;
+  font-family: inherit;
+  font-size: clamp(13px, 0.95vw, 16px);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: $color-white;
+  }
+
+  /* Подсветка текста при открытии */
+  .content__tool--open & {
+    color: $color-white;
+  }
+}
+
+&__tool-title {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Расстояние между иконкой и текстом */
+  font-weight: 500;
+}
+
+&__tool-svg {
+  color: $color-accent; /* Оранжевый цвет для иконок */
+  flex-shrink: 0; /* Чтобы иконка не сжималась, если текст длинный */
+}
+
+&__tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-accent;
+  transition: transform 0.3s ease;
+
+  .content__tool--open & {
+    transform: rotate(180deg);
+  }
+}
+
+  &__tool-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-accent;
+    transition: transform 0.3s ease;
+
+    .content__tool--open & {
+      transform: rotate(180deg); /* Переворачиваем стрелку вверх */
     }
+  }
+
+  &__tool-desc {
+    padding: 0 clamp(14px, 1.2vw, 18px) clamp(14px, 1.2vw, 18px) clamp(32px, 2.5vw, 40px); /* Отступ слева под текст, чтобы выровнять по стрелке */
+    font-size: clamp(12px, 0.85vw, 14px);
+    color: $color-light-gray;
+    opacity: 0.8;
+    line-height: 1.5;
+    animation: fadeInDown 0.3s ease;
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   &__cta {
