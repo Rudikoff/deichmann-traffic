@@ -1,6 +1,16 @@
 <script setup>
 import { getImage } from '@/utils/images'
 import ContactForm from '@/components/ContactForm.vue'
+import LegalModal from '@/components/LegalModal.vue'
+import { ref } from 'vue'
+
+const isLegalOpen = ref(false)
+const legalType = ref('policy')
+
+function openLegal(type) {
+  legalType.value = type
+  isLegalOpen.value = true
+}
 
 defineProps({
   data: { type: Object, required: true },
@@ -53,12 +63,21 @@ defineProps({
       </div>
 
       <ContactForm />
+      <div class="contacts__legal-links">
+        <button @click="openLegal('policy')" class="contacts__legal-btn">Политика обработки ПДн</button>
+        <button @click="openLegal('consent')" class="contacts__legal-btn">Согласие на обработку</button>
+      </div>
     </div>
 
     <div class="contacts__right">
       <img :src="getImage(data.photo)" :alt="data.name" />
     </div>
   </div>
+  <LegalModal 
+    :visible="isLegalOpen" 
+    :type="legalType" 
+    @close="isLegalOpen = false" 
+  />
 </template>
 
 <style lang="scss" scoped>
@@ -228,5 +247,23 @@ defineProps({
     flex: 1;
     justify-content: center;
   }
+}
+.contacts__legal-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+.contacts__legal-btn {
+  background: none;
+  border: none;
+  color: $color-light-gray;
+  text-decoration: underline;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0;
+  text-align: center; /* ← на всякий случай */
+  &:hover { opacity: 1; }
 }
 </style>

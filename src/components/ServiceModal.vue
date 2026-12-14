@@ -12,6 +12,11 @@ function handleKeydown(event) {
   if (event.key === 'Escape') emit('close')
 }
 
+function stopScrollPropagation(event) {
+  // Разрешаем скролл внутри самой модалки, но не даём ему уйти наружу
+  event.stopPropagation()
+}
+
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
 })
@@ -24,7 +29,7 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="visible" class="modal" @click.self="emit('close')">
+      <div v-if="visible" class="modal" @click.self="emit('close')" @wheel.stop @touchmove.stop>
         <div class="modal__content">
           <button class="modal__close" @click="emit('close')" aria-label="Закрыть">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

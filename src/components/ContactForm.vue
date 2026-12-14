@@ -251,7 +251,6 @@ const submitText = computed(() => {
     font-size: clamp(10px, 0.8vw, 12px);
     color: $color-light-gray;
     opacity: 0.5;
-    text-align: center;
     line-height: 1.4;
   }
 }
