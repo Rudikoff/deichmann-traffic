@@ -1,9 +1,17 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
+import seoPrerender from 'vite-plugin-seo-prerender'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    seoPrerender({
+      routes: ['/'],
+      network: false, 
+      delay: 3000,
+    }),
+  ],  
   server: {
     host: '0.0.0.0', 
     port: 5173,  
