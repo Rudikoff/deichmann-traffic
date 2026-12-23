@@ -11,6 +11,7 @@ import SlideContent from '@/components/SlideContent.vue'
 import SlideCases from '@/components/SlideCases.vue'
 import SlideServices from '@/components/SlideServices.vue'
 import SlideContacts from '@/components/SlideContacts.vue'
+import SlideFaq from '@/components/SlideFaq.vue'
 
 const currentSlide = ref(0)
 const isAnimating = ref(false)
@@ -21,6 +22,7 @@ const componentMap = {
   content: SlideContent,
   cases: SlideCases,
   services: SlideServices,
+  faq: SlideFaq,
   contacts: SlideContacts
 }
 
